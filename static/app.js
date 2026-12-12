@@ -7,7 +7,7 @@ const convertBtn = document.getElementById("convertBtn");
 const statusMsg = document.getElementById("statusMsg");
 
 const clearBtn = document.getElementById("clearBtn");
-const previewBtn = document.getElementById("previewBtn");
+const previewBtn = document.getElementById("previewOrderButton");
 
 let selectedFiles = [];
 
