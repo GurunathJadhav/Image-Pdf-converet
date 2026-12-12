@@ -142,8 +142,9 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 2rem;
-  max-width: 90%;
+  width: 90vw;
+  max-width: 800px;
+  padding: 2rem 1.5rem;
   max-height: 90vh;
   overflow-y: auto;
   position: relative;
