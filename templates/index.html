@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnapPDF — Modern Image to PDF Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <main class="container">
+    <header class="header">
+      <div class="badge">Python + Pillow Powered</div>
+      <h1>SnapPDF</h1>
+      <p class="subtitle">Upload one or more images and merge them into a crisp, multi-page PDF document in seconds.</p>
+    </header>
+
+    <section class="card">
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload one or more images">
+        <input id="fileInput" type="file" accept="image/*" multiple hidden />
+        <div class="drop-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </div>
+        <h2>Drop your images here</h2>
+        <p>or <span class="browse-link">browse files</span> from your device</p>
+        <span class="hint">Supports PNG, JPG, JPEG, WEBP, BMP, GIF — select 1 or more images</span>
+      </div>
+
+      <div id="queueSection" class="queue-section hidden">
+        <div class="queue-header">
+          <span id="fileCount" class="file-count">0 images selected</span>
+          <div class="queue-actions">
+            <button id="previewBtn" type="button" class="btn btn-ghost">Preview Order</button>
+            <button id="clearBtn" type="button" class="btn btn-danger-ghost">Clear All</button>
+          </div>
+        </div>
+
+        <ul id="fileList" class="file-list"></ul>
+      </div>
+
+      <div id="statusMsg" class="status-msg hidden" role="alert"></div>
+
+      <div class="footer-actions">
+        <button id="convertBtn" type="button" class="btn btn-primary" disabled>
+          <span class="btn-label">Convert to PDF</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

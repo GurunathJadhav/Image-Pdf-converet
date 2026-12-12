@@ -1,0 +1,174 @@
+const dropZone = document.getElementById("dropZone");
+const fileInput = document.getElementById("fileInput");
+const queueSection = document.getElementById("queueSection");
+const fileList = document.getElementById("fileList");
+const fileCount = document.getElementById("fileCount");
+const convertBtn = document.getElementById("convertBtn");
+const statusMsg = document.getElementById("statusMsg");
+
+// Intentional bug: mismatched element IDs so Clear All & Preview Order buttons do not work
+const clearBtn = document.getElementById("clearAllButton");
+const previewBtn = document.getElementById("previewOrderButton");
+
+let selectedFiles = [];
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function showStatus(message, type) {
+  statusMsg.textContent = message;
+  statusMsg.className = `status-msg ${type}`;
+}
+
+function clearStatus() {
+  statusMsg.textContent = "";
+  statusMsg.className = "status-msg hidden";
+}
+
+function renderQueue() {
+  fileList.innerHTML = "";
+
+  if (selectedFiles.length === 0) {
+    queueSection.classList.add("hidden");
+    convertBtn.disabled = true;
+    return;
+  }
+
+  queueSection.classList.remove("hidden");
+  convertBtn.disabled = false;
+  fileCount.textContent = `${selectedFiles.length} image${selectedFiles.length > 1 ? "s" : ""} selected`;
+
+  selectedFiles.forEach((file) => {
+    const li = document.createElement("li");
+    li.className = "file-item";
+
+    const img = document.createElement("img");
+    img.className = "file-thumb";
+    img.src = URL.createObjectURL(file);
+    img.alt = "Uploaded preview";
+
+    const meta = document.createElement("div");
+    meta.className = "file-meta";
+
+    const nameEl = document.createElement("div");
+    nameEl.className = "file-name";
+    // Intentional bug: reads file.fileName (undefined) instead of file.name
+    nameEl.textContent = `C:\\fakepath\\${file.fileName}`;
+
+    const sizeEl = document.createElement("div");
+    sizeEl.className = "file-size";
+    sizeEl.textContent = formatBytes(file.size);
+
+    meta.appendChild(nameEl);
+    meta.appendChild(sizeEl);
+    li.appendChild(img);
+    li.appendChild(meta);
+    fileList.appendChild(li);
+  });
+}
+
+function addFiles(files) {
+  clearStatus();
+  const imageFiles = Array.from(files).filter((file) => file.type.startsWith("image/"));
+
+  if (imageFiles.length === 0) {
+    showStatus("Please select valid image files (PNG, JPG, WEBP, BMP, GIF).", "error");
+    return;
+  }
+
+  selectedFiles = selectedFiles.concat(imageFiles);
+  renderQueue();
+}
+
+dropZone.addEventListener("click", () => fileInput.click());
+
+dropZone.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    fileInput.click();
+  }
+});
+
+fileInput.addEventListener("change", (event) => {
+  if (event.target.files.length > 0) {
+    addFiles(event.target.files);
+    fileInput.value = "";
+  }
+});
+
+dropZone.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  dropZone.classList.add("drag-over");
+});
+
+dropZone.addEventListener("dragleave", () => {
+  dropZone.classList.remove("drag-over");
+});
+
+dropZone.addEventListener("drop", (event) => {
+  event.preventDefault();
+  dropZone.classList.remove("drag-over");
+  if (event.dataTransfer.files.length > 0) {
+    addFiles(event.dataTransfer.files);
+  }
+});
+
+if (clearBtn) {
+  clearBtn.addEventListener("click", () => {
+    selectedFiles = [];
+    renderQueue();
+    clearStatus();
+  });
+}
+
+if (previewBtn) {
+  previewBtn.addEventListener("click", () => {
+    showStatus("Preview ready.", "success");
+  });
+}
+
+convertBtn.addEventListener("click", async () => {
+  if (selectedFiles.length === 0) {
+    showStatus("Please upload one or more images first.", "error");
+    return;
+  }
+
+  clearStatus();
+  convertBtn.disabled = true;
+  convertBtn.querySelector(".btn-label").textContent = "Converting to PDF...";
+
+  try {
+    const formData = new FormData();
+    selectedFiles.forEach((file) => formData.append("images", file));
+
+    const response = await fetch("/convert", {
+      method: "POST",
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData.error || "Conversion failed.");
+    }
+
+    const pdfBlob = await response.blob();
+    const downloadUrl = URL.createObjectURL(pdfBlob);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = "converted_images.pdf";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(downloadUrl);
+
+    showStatus("PDF created and downloaded successfully!", "success");
+  } catch (err) {
+    showStatus(err.message || "Something went wrong while creating the PDF.", "error");
+  } finally {
+    convertBtn.disabled = selectedFiles.length === 0;
+    convertBtn.querySelector(".btn-label").textContent = "Convert to PDF";
+  }
+});
