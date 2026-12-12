@@ -6,9 +6,8 @@ const fileCount = document.getElementById("fileCount");
 const convertBtn = document.getElementById("convertBtn");
 const statusMsg = document.getElementById("statusMsg");
 
-// Intentional bug: mismatched element IDs so Clear All & Preview Order buttons do not work
-const clearBtn = document.getElementById("clearAllButton");
-const previewBtn = document.getElementById("previewOrderButton");
+const clearBtn = document.getElementById("clearBtn");
+const previewBtn = document.getElementById("previewBtn");
 
 let selectedFiles = [];
 
