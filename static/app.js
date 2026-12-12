@@ -124,8 +124,39 @@ if (clearBtn) {
 }
 
 if (previewBtn) {
+  const previewModal = document.getElementById("previewModal");
+  const previewContainer = document.getElementById("previewContainer");
+  const closePreview = document.getElementById("closePreview");
+
   previewBtn.addEventListener("click", () => {
-    showStatus("Preview ready.", "success");
+    if (selectedFiles.length === 0) {
+      showStatus("Please upload one or more images first.", "error");
+      return;
+    }
+
+    previewContainer.innerHTML = "";
+    selectedFiles.forEach((file, index) => {
+      const card = document.createElement("div");
+      card.className = "preview-card";
+
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(file);
+      img.alt = `Preview ${index + 1}`;
+
+      const label = document.createElement("span");
+      label.className = "preview-label";
+      label.textContent = index + 1;
+
+      card.appendChild(img);
+      card.appendChild(label);
+      previewContainer.appendChild(card);
+    });
+
+    previewModal.classList.remove("hidden");
+  });
+
+  closePreview.addEventListener("click", () => {
+    previewModal.classList.add("hidden");
   });
 }
 
