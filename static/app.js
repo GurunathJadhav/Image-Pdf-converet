@@ -54,8 +54,7 @@ function renderQueue() {
 
     const nameEl = document.createElement("div");
     nameEl.className = "file-name";
-    // Intentional bug: reads file.fileName (undefined) instead of file.name
-    nameEl.textContent = `C:\\fakepath\\${file.fileName}`;
+    nameEl.textContent = file.name;
 
     const sizeEl = document.createElement("div");
     sizeEl.className = "file-size";
