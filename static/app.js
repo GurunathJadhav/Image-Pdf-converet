@@ -40,7 +40,7 @@ function renderQueue() {
   convertBtn.disabled = false;
   fileCount.textContent = `${selectedFiles.length} image${selectedFiles.length > 1 ? "s" : ""} selected`;
 
-  selectedFiles.forEach((file) => {
+  selectedFiles.forEach((file, index) => {
     const li = document.createElement("li");
     li.className = "file-item";
 
@@ -64,6 +64,16 @@ function renderQueue() {
     meta.appendChild(sizeEl);
     li.appendChild(img);
     li.appendChild(meta);
+
+    const removeBtn = document.createElement("button");
+    removeBtn.className = "remove-btn";
+    removeBtn.textContent = "✕";
+    removeBtn.addEventListener("click", () => {
+      URL.revokeObjectURL(img.src);
+      selectedFiles.splice(index, 1);
+      renderQueue();
+    });
+    li.appendChild(removeBtn);
     fileList.appendChild(li);
   });
 }
