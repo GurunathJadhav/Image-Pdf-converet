@@ -211,7 +211,23 @@ convertBtn.addEventListener("click", async () => {
     const downloadUrl = URL.createObjectURL(pdfBlob);
     const link = document.createElement("a");
     link.href = downloadUrl;
-    link.download = "converted_images.pdf";
+    
+    // Resolve output filename
+    let filename = "converted_images.pdf"; // default
+    const filenameInput = document.getElementById("outputFilename");
+    if (filenameInput) {
+      let raw = filenameInput.value.trim();
+      // Remove invalid characters
+      raw = raw.replace(/[<>:"/\\|?*]+/g, "");
+      if (raw) {
+        // Ensure .pdf extension (case-insensitive)
+        if (!/\.pdf$/i.test(raw)) {
+          raw += ".pdf";
+        }
+        filename = raw;
+      }
+    }
+    link.download = filename;
     document.body.appendChild(link);
     link.click();
     link.remove();
