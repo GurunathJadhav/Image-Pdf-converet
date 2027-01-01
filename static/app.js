@@ -169,6 +169,18 @@ if (previewBtn) {
   closePreview.addEventListener("click", () => {
     previewModal.classList.add("hidden");
   });
+
+  previewModal.addEventListener("click", (event) => {
+    if (event.target === previewModal) {
+      previewModal.classList.add("hidden");
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !previewModal.classList.contains("hidden")) {
+      previewModal.classList.add("hidden");
+    }
+  });
 }
 
 convertBtn.addEventListener("click", async () => {
