@@ -209,9 +209,6 @@ convertBtn.addEventListener("click", async () => {
 
     const pdfBlob = await response.blob();
     const downloadUrl = URL.createObjectURL(pdfBlob);
-    const link = document.createElement("a");
-    link.href = downloadUrl;
-    
     // Resolve output filename
     let filename = "converted_images.pdf"; // default
     const filenameInput = document.getElementById("outputFilename");
@@ -227,13 +224,42 @@ convertBtn.addEventListener("click", async () => {
         filename = raw;
       }
     }
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(downloadUrl);
 
-    showStatus("PDF created and downloaded successfully!", "success");
+    const createdPdfsSection = document.getElementById("createdPdfsSection");
+    const createdPdfList = document.getElementById("createdPdfList");
+    createdPdfsSection.classList.remove("hidden");
+
+    const li = document.createElement("li");
+    li.className = "file-item";
+
+    const meta = document.createElement("div");
+    meta.className = "file-meta";
+
+    const nameEl = document.createElement("div");
+    nameEl.className = "file-name";
+    nameEl.textContent = filename;
+
+    const sizeEl = document.createElement("div");
+    sizeEl.className = "file-size";
+    sizeEl.textContent = formatBytes(pdfBlob.size);
+
+    meta.appendChild(nameEl);
+    meta.appendChild(sizeEl);
+    li.appendChild(meta);
+
+    const downloadBtn = document.createElement("a");
+    downloadBtn.className = "btn btn-primary";
+    downloadBtn.href = downloadUrl;
+    downloadBtn.download = filename;
+    downloadBtn.textContent = "Download PDF";
+    downloadBtn.addEventListener("click", () => {
+      URL.revokeObjectURL(downloadUrl);
+    });
+    li.appendChild(downloadBtn);
+
+    createdPdfList.appendChild(li);
+
+    showStatus("PDF created! Click Download PDF below.", "success");
   } catch (err) {
     showStatus(err.message || "Something went wrong while creating the PDF.", "error");
   } finally {
