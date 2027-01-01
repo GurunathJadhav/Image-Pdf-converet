@@ -47,7 +47,7 @@ function renderQueue() {
     const img = document.createElement("img");
     img.className = "file-thumb";
     img.src = URL.createObjectURL(file);
-    img.alt = "Uploaded preview";
+    img.alt = file.name;
 
     const meta = document.createElement("div");
     meta.className = "file-meta";
@@ -67,6 +67,8 @@ function renderQueue() {
 
     const removeBtn = document.createElement("button");
     removeBtn.className = "remove-btn";
+    removeBtn.type = "button";
+    removeBtn.setAttribute("aria-label", `Remove ${file.name}`);
     removeBtn.textContent = "✕";
     removeBtn.addEventListener("click", () => {
       URL.revokeObjectURL(img.src);
